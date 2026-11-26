@@ -1,0 +1,89 @@
+/* ===== BookManager · estilo dashboard inspirado en SB Admin 2 (Bootstrap 5) ===== */
+:root {
+    --bm-primary: #4e73df;
+    --bm-primary-dark: #224abe;
+    --bm-bg: #f8f9fc;
+    --sidebar-width: 230px;
+}
+
+body {
+    font-family: 'Nunito', system-ui, sans-serif;
+    background: var(--bm-bg);
+    color: #5a5c69;
+}
+
+.text-gray-800 { color: #5a5c69 !important; }
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+    width: var(--sidebar-width);
+    min-height: 100vh;
+    background: linear-gradient(180deg, var(--bm-primary) 10%, var(--bm-primary-dark) 100%);
+    padding: 0 .75rem;
+    flex-shrink: 0;
+    transition: margin-left .25s ease;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    height: 100vh;
+}
+.sidebar-brand {
+    display: flex; align-items: center; gap: .6rem;
+    height: 4.375rem; padding: 0 .75rem;
+    color: #fff; text-decoration: none;
+    font-weight: 800; font-size: 1.05rem; letter-spacing: .05rem; text-transform: uppercase;
+}
+.sidebar-brand i { font-size: 1.6rem; transform: rotate(-12deg); }
+.sidebar-brand:hover { color: #fff; }
+.sidebar-divider { border-top: 1px solid rgba(255,255,255,.2); margin: .5rem 0; opacity: 1; }
+.sidebar-heading {
+    color: rgba(255,255,255,.5); font-size: .68rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: .1rem; padding: .5rem .75rem;
+}
+.sidebar .nav-link {
+    color: rgba(255,255,255,.8); border-radius: .4rem;
+    display: flex; align-items: center; gap: .65rem;
+    padding: .7rem .85rem; font-weight: 600; margin-bottom: .2rem;
+}
+.sidebar .nav-link i { font-size: 1.05rem; }
+.sidebar .nav-link:hover { color: #fff; background: rgba(255,255,255,.1); }
+.sidebar .nav-link.active { color: #fff; background: rgba(255,255,255,.18); }
+.sidebar-footer { color: rgba(255,255,255,.55); padding: .5rem .75rem; }
+
+/* ---------- Topbar / contenido ---------- */
+.content-wrapper { min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
+.content-wrapper main { flex: 1; }
+.topbar {
+    height: 4.375rem; background: #fff;
+    display: flex; align-items: center; gap: .75rem; padding: 0 1.5rem;
+    position: sticky; top: 0; z-index: 10;
+}
+
+/* ---------- Tarjetas ---------- */
+.card { border: none; border-radius: .5rem; box-shadow: 0 .15rem 1.75rem 0 rgba(58,59,69,.12); }
+.card-header {
+    background: #f8f9fc; border-bottom: 1px solid #e3e6f0;
+    font-weight: 700; color: var(--bm-primary);
+}
+.stat-card { border-left: .25rem solid var(--accent, var(--bm-primary)) !important; }
+.stat-card .stat-label {
+    font-size: .72rem; font-weight: 800; text-transform: uppercase;
+    letter-spacing: .05rem; color: var(--accent, var(--bm-primary));
+}
+.stat-card .stat-value { font-size: 1.35rem; font-weight: 800; color: #5a5c69; }
+.stat-card .stat-icon { font-size: 2rem; color: #dddfeb; }
+
+/* ---------- Tablas ---------- */
+.table thead th {
+    font-size: .78rem; text-transform: uppercase; letter-spacing: .04rem;
+    color: #858796; border-bottom-width: 1px; white-space: nowrap;
+}
+.table td { vertical-align: middle; }
+.btn-primary { background: var(--bm-primary); border-color: var(--bm-primary); }
+.btn-primary:hover { background: #2e59d9; border-color: #2653d4; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 991.98px) {
+    .sidebar { position: fixed; z-index: 1040; margin-left: calc(-1 * var(--sidebar-width)); }
+    .sidebar.show { margin-left: 0; box-shadow: 0 0 2rem rgba(0,0,0,.3); }
+}
