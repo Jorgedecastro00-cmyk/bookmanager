@@ -26,29 +26,44 @@ $error = function (string $nombre) use ($errores): string {
                    maxlength="40" value="<?= old($datos, 'nombre_tienda') ?>" required>
             <?= $error('nombre_tienda') ?>
         </div>
-        <div class="col-md-6">
-            <label class="form-label" for="direccion_tienda">Dirección</label>
-            <input type="text" class="form-control <?= $campo('direccion_tienda') ?>" id="direccion_tienda" name="direccion_tienda"
-                   maxlength="40" value="<?= old($datos, 'direccion_tienda') ?>">
-            <?= $error('direccion_tienda') ?>
+        <div class="col-md-8">
+            <label class="form-label" for="direcc_tienda">Dirección</label>
+            <input type="text" class="form-control <?= $campo('direcc_tienda') ?>" id="direcc_tienda" name="direcc_tienda"
+                   maxlength="40" value="<?= old($datos, 'direcc_tienda') ?>">
+            <?= $error('direcc_tienda') ?>
         </div>
-        <div class="col-md-3">
+        <div class="col-md-4">
             <label class="form-label" for="ciudad">Ciudad</label>
             <input type="text" class="form-control <?= $campo('ciudad') ?>" id="ciudad" name="ciudad"
-                   maxlength="20" value="<?= old($datos, 'ciudad') ?>">
+                   maxlength="15" value="<?= old($datos, 'ciudad') ?>">
             <?= $error('ciudad') ?>
         </div>
-        <div class="col-md-1">
+        <div class="col-md-2">
             <label class="form-label" for="estado">Estado</label>
             <input type="text" class="form-control text-uppercase <?= $campo('estado') ?>" id="estado" name="estado"
                    maxlength="2" value="<?= old($datos, 'estado') ?>">
             <?= $error('estado') ?>
         </div>
         <div class="col-md-2">
+            <label class="form-label" for="pais">País</label>
+            <input type="text" class="form-control text-uppercase <?= $campo('pais') ?>" id="pais" name="pais"
+                   maxlength="3" value="<?= old($datos, 'pais') ?>">
+            <?= $error('pais') ?>
+        </div>
+        <div class="col-md-4">
             <label class="form-label" for="cod_postal">Código postal</label>
             <input type="text" class="form-control <?= $campo('cod_postal') ?>" id="cod_postal" name="cod_postal"
                    maxlength="5" inputmode="numeric" value="<?= old($datos, 'cod_postal') ?>">
             <?= $error('cod_postal') ?>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="terminos">Términos de pago <span class="text-danger">*</span></label>
+            <select class="form-select <?= $campo('terminos') ?>" id="terminos" name="terminos">
+                <?php foreach (Tienda::TERMINOS as $termino): ?>
+                    <option value="<?= e($termino) ?>" <?= ($datos['terminos'] ?? 'Net 30') === $termino ? 'selected' : '' ?>><?= e($termino) ?></option>
+                <?php endforeach; ?>
+            </select>
+            <?= $error('terminos') ?>
         </div>
     </div>
     <hr class="my-4">

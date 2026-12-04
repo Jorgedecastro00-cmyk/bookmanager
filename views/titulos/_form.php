@@ -25,7 +25,7 @@ $fecha = isset($datos['fecha_pub']) && $datos['fecha_pub'] !== '' ? substr((stri
         <div class="col-md-9">
             <label class="form-label" for="titulo">Título <span class="text-danger">*</span></label>
             <input type="text" class="form-control <?= $campo('titulo') ?>" id="titulo" name="titulo"
-                   maxlength="80" value="<?= old($datos, 'titulo') ?>" required>
+                   maxlength="60" value="<?= old($datos, 'titulo') ?>" required>
             <?= $error('titulo') ?>
         </div>
 
@@ -46,7 +46,7 @@ $fecha = isset($datos['fecha_pub']) && $datos['fecha_pub'] !== '' ? substr((stri
             <label class="form-label" for="tipo">Tipo <span class="text-danger">*</span></label>
             <select class="form-select <?= $campo('tipo') ?>" id="tipo" name="tipo">
                 <?php foreach (Titulo::TIPOS as $valor => $texto): ?>
-                    <option value="<?= e($valor) ?>" <?= ($datos['tipo'] ?? 'sin_definir') === $valor ? 'selected' : '' ?>><?= e($texto) ?></option>
+                    <option value="<?= e($valor) ?>" <?= trim($datos['tipo'] ?? 'UNDECIDED') === $valor ? 'selected' : '' ?>><?= e($texto) ?></option>
                 <?php endforeach; ?>
             </select>
             <?= $error('tipo') ?>
@@ -59,11 +59,11 @@ $fecha = isset($datos['fecha_pub']) && $datos['fecha_pub'] !== '' ? substr((stri
         </div>
 
         <div class="col-md-3">
-            <label class="form-label" for="precio">Precio <span class="text-danger">*</span></label>
+            <label class="form-label" for="precio">Precio</label>
             <div class="input-group has-validation">
                 <span class="input-group-text">$</span>
                 <input type="number" step="0.01" min="0" class="form-control <?= $campo('precio') ?>" id="precio" name="precio"
-                       value="<?= old($datos, 'precio') ?>" required>
+                       value="<?= old($datos, 'precio') ?>">
                 <?= $error('precio') ?>
             </div>
         </div>
@@ -77,21 +77,23 @@ $fecha = isset($datos['fecha_pub']) && $datos['fecha_pub'] !== '' ? substr((stri
             </div>
         </div>
         <div class="col-md-3">
-            <label class="form-label" for="regalias">Regalías (%)</label>
-            <input type="number" min="0" max="100" class="form-control <?= $campo('regalias') ?>" id="regalias" name="regalias"
-                   value="<?= old($datos, 'regalias') ?>">
-            <?= $error('regalias') ?>
+            <label class="form-label" for="total_ventas">Total de ventas</label>
+            <input type="number" min="0" class="form-control <?= $campo('total_ventas') ?>" id="total_ventas" name="total_ventas"
+                   value="<?= old($datos, 'total_ventas') ?>">
+            <?= $error('total_ventas') ?>
         </div>
         <div class="col-md-3">
-            <label class="form-label" for="ventas_anuales">Ventas anuales</label>
-            <input type="number" min="0" class="form-control <?= $campo('ventas_anuales') ?>" id="ventas_anuales" name="ventas_anuales"
-                   value="<?= old($datos, 'ventas_anuales') ?>">
-            <?= $error('ventas_anuales') ?>
+            <label class="form-label" for="contrato">Contrato</label>
+            <select class="form-select <?= $campo('contrato') ?>" id="contrato" name="contrato">
+                <option value="1" <?= (string)($datos['contrato'] ?? '0') === '1' ? 'selected' : '' ?>>Sí, firmado</option>
+                <option value="0" <?= (string)($datos['contrato'] ?? '0') !== '1' ? 'selected' : '' ?>>No</option>
+            </select>
+            <?= $error('contrato') ?>
         </div>
 
         <div class="col-12">
             <label class="form-label" for="notas">Notas</label>
-            <textarea class="form-control <?= $campo('notas') ?>" id="notas" name="notas" rows="3" maxlength="200"><?= old($datos, 'notas') ?></textarea>
+            <textarea class="form-control <?= $campo('notas') ?>" id="notas" name="notas" rows="3" maxlength="255"><?= old($datos, 'notas') ?></textarea>
             <?= $error('notas') ?>
         </div>
     </div>

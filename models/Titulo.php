@@ -9,27 +9,27 @@ class Titulo
     private PDO $db;
     private string $tabla = 'titulos';
 
-    /** Tipos (géneros) permitidos. */
+    /** Tipos (géneros) que usa la base dblibreria, con su etiqueta en español. */
     public const TIPOS = [
-        'negocios'    => 'Negocios',
-        'cocina'      => 'Cocina',
-        'psicologia'  => 'Psicología',
-        'informatica' => 'Informática',
-        'novela'      => 'Novela',
-        'sin_definir' => 'Sin definir',
+        'business'     => 'Negocios',
+        'mod_cook'     => 'Cocina moderna',
+        'trad_cook'    => 'Cocina tradicional',
+        'popular_comp' => 'Informática',
+        'psychology'   => 'Psicología',
+        'UNDECIDED'    => 'Sin definir',
     ];
 
     // Propiedades de la entidad (encapsuladas)
-    private string  $id_titulo      = '';
-    private string  $titulo         = '';
-    private string  $tipo           = 'sin_definir';
-    private ?string $id_pub         = null;
-    private ?float  $precio         = null;
-    private ?float  $avance         = null;
-    private ?int    $regalias       = null;
-    private ?int    $ventas_anuales = null;
-    private ?string $notas          = null;
-    private ?string $fecha_pub      = null;
+    private string  $id_titulo    = '';
+    private string  $titulo       = '';
+    private string  $tipo         = 'UNDECIDED';
+    private string  $id_pub       = '';
+    private ?float  $precio       = null;
+    private ?float  $avance       = null;
+    private ?int    $total_ventas = null;
+    private string  $notas        = '';
+    private string  $fecha_pub    = '';
+    private string  $contrato     = '0';
 
     public function __construct(PDO $db)
     {
@@ -40,7 +40,7 @@ class Titulo
     public function getId(): string      { return $this->id_titulo; }
     public function getTitulo(): string  { return $this->titulo; }
     public function getTipo(): string    { return $this->tipo; }
-    public function getIdPub(): ?string  { return $this->id_pub; }
+    public function getIdPub(): string   { return $this->id_pub; }
     public function getPrecio(): ?float  { return $this->precio; }
 
     /* ===================== CRUD ===================== */
@@ -75,8 +75,8 @@ class Titulo
     {
         $this->asignar($datos);
         $sql = "INSERT INTO {$this->tabla}
-                    (id_titulo, titulo, tipo, id_pub, precio, avance, regalias, ventas_anuales, notas, fecha_pub)
-                VALUES (:id, :titulo, :tipo, :id_pub, :precio, :avance, :regalias, :ventas, :notas, :fecha)";
+                    (id_titulo, titulo, tipo, id_pub, precio, avance, total_ventas, notas, fecha_pub, contrato)
+                VALUES (:id, :titulo, :tipo, :id_pub, :precio, :avance, :ventas, :notas, :fecha, :contrato)";
         $stmt = $this->db->prepare($sql);
         return $stmt->execute($this->parametros());
     }
@@ -87,15 +87,15 @@ class Titulo
         $datos['id_titulo'] = $id;
         $this->asignar($datos);
         $sql = "UPDATE {$this->tabla} SET
-                    titulo         = :titulo,
-                    tipo           = :tipo,
-                    id_pub         = :id_pub,
-                    precio         = :precio,
-                    avance         = :avance,
-                    regalias       = :regalias,
-                    ventas_anuales = :ventas,
-                    notas          = :notas,
-                    fecha_pub      = :fecha
+                    titulo       = :titulo,
+                    tipo         = :tipo,
+                    id_pub       = :id_pub,
+                    precio       = :precio,
+                    avance       = :avance,
+                    total_ventas = :ventas,
+                    notas        = :notas,
+                    fecha_pub    = :fecha,
+                    contrato     = :contrato
                 WHERE id_titulo = :id";
         $stmt = $this->db->prepare($sql);
         return $stmt->execute($this->parametros());
@@ -127,12 +127,20 @@ class Titulo
         return (int)$stmt->fetchColumn() > 0;
     }
 
+    /** Número de líneas de venta registradas para el título (tabla detalle_venta). */
+    public function contarVentas(string $id): int
+    {
+        $stmt = $this->db->prepare("SELECT COUNT(*) FROM detalle_venta WHERE id_titulo = :id");
+        $stmt->execute([':id' => $id]);
+        return (int)$stmt->fetchColumn();
+    }
+
     /** Estadísticas para el dashboard. */
     public function estadisticas(): array
     {
         $stmt = $this->db->prepare(
             "SELECT COUNT(*) AS total, AVG(precio) AS precio_promedio,
-                    COALESCE(SUM(ventas_anuales), 0) AS ventas
+                    COALESCE(SUM(total_ventas), 0) AS ventas
              FROM {$this->tabla}"
         );
         $stmt->execute();
@@ -182,8 +190,8 @@ class Titulo
         }
         if ($titulo === '') {
             $errores['titulo'] = 'El título no puede estar vacío.';
-        } elseif (mb_strlen($titulo) > 80) {
-            $errores['titulo'] = 'El título no puede superar 80 caracteres.';
+        } elseif (mb_strlen($titulo) > 60) {
+            $errores['titulo'] = 'El título no puede superar 60 caracteres.';
         }
         if (!array_key_exists($datos['tipo'] ?? '', self::TIPOS)) {
             $errores['tipo'] = 'Selecciona un tipo válido.';
@@ -194,6 +202,7 @@ class Titulo
             $errores['id_pub'] = 'La editorial seleccionada no existe.';
         }
 
+        // Precio y avance son opcionales en la BD, pero nunca negativos
         foreach (['precio' => 'El precio', 'avance' => 'El avance'] as $campo => $etiqueta) {
             $v = trim((string)($datos[$campo] ?? ''));
             if ($v !== '' && !is_numeric($v)) {
@@ -202,26 +211,22 @@ class Titulo
                 $errores[$campo] = "$etiqueta no puede ser negativo.";
             }
         }
-        if (trim((string)($datos['precio'] ?? '')) === '' && !isset($errores['precio'])) {
-            $errores['precio'] = 'El precio es obligatorio.';
-        }
 
-        $reg = trim((string)($datos['regalias'] ?? ''));
-        if ($reg !== '' && (!ctype_digit($reg) || (int)$reg > 100)) {
-            $errores['regalias'] = 'Las regalías deben ser un entero entre 0 y 100.';
-        }
-        $ven = trim((string)($datos['ventas_anuales'] ?? ''));
+        $ven = trim((string)($datos['total_ventas'] ?? ''));
         if ($ven !== '' && !ctype_digit($ven)) {
-            $errores['ventas_anuales'] = 'Las ventas deben ser un entero no negativo.';
+            $errores['total_ventas'] = 'Las ventas deben ser un entero no negativo.';
         }
-        if (mb_strlen(trim($datos['notas'] ?? '')) > 200) {
-            $errores['notas'] = 'Las notas no pueden superar 200 caracteres.';
+        if (mb_strlen(trim($datos['notas'] ?? '')) > 255) {
+            $errores['notas'] = 'Las notas no pueden superar 255 caracteres.';
         }
         $fecha = trim($datos['fecha_pub'] ?? '');
         if ($fecha === '') {
             $errores['fecha_pub'] = 'La fecha de publicación es obligatoria.';
         } elseif (!DateTime::createFromFormat('Y-m-d', $fecha)) {
             $errores['fecha_pub'] = 'Fecha inválida.';
+        }
+        if (!in_array((string)($datos['contrato'] ?? '0'), ['0', '1'], true)) {
+            $errores['contrato'] = 'Valor de contrato inválido.';
         }
         return $errores;
     }
@@ -230,18 +235,19 @@ class Titulo
 
     private function asignar(array $datos): void
     {
-        $num = fn($v) => trim((string)($v ?? '')) === '' ? null : $v;
+        $vacio = fn($v) => trim((string)($v ?? '')) === '';
 
-        $this->id_titulo      = strtoupper(trim($datos['id_titulo'] ?? ''));
-        $this->titulo         = trim($datos['titulo'] ?? '');
-        $this->tipo           = $datos['tipo'] ?? 'sin_definir';
-        $this->id_pub         = trim($datos['id_pub'] ?? '') ?: null;
-        $this->precio         = $num($datos['precio'] ?? null) === null ? null : (float)$datos['precio'];
-        $this->avance         = $num($datos['avance'] ?? null) === null ? null : (float)$datos['avance'];
-        $this->regalias       = $num($datos['regalias'] ?? null) === null ? null : (int)$datos['regalias'];
-        $this->ventas_anuales = $num($datos['ventas_anuales'] ?? null) === null ? null : (int)$datos['ventas_anuales'];
-        $this->notas          = trim($datos['notas'] ?? '') ?: null;
-        $this->fecha_pub      = trim($datos['fecha_pub'] ?? '') ?: null;
+        $this->id_titulo    = strtoupper(trim($datos['id_titulo'] ?? ''));
+        $this->titulo       = trim($datos['titulo'] ?? '');
+        $this->tipo         = $datos['tipo'] ?? 'UNDECIDED';
+        $this->id_pub       = trim($datos['id_pub'] ?? '');
+        $this->precio       = $vacio($datos['precio'] ?? null) ? null : (float)$datos['precio'];
+        $this->avance       = $vacio($datos['avance'] ?? null) ? null : (float)$datos['avance'];
+        $this->total_ventas = $vacio($datos['total_ventas'] ?? null) ? null : (int)$datos['total_ventas'];
+        $this->notas        = trim($datos['notas'] ?? '');
+        // La columna es DATETIME: se guarda la fecha elegida a las 12:00, como en los datos originales
+        $this->fecha_pub    = trim($datos['fecha_pub'] ?? '') . ' 12:00:00';
+        $this->contrato     = (string)($datos['contrato'] ?? '0') === '1' ? '1' : '0';
     }
 
     private function parametros(): array
@@ -253,10 +259,10 @@ class Titulo
             ':id_pub'   => $this->id_pub,
             ':precio'   => $this->precio,
             ':avance'   => $this->avance,
-            ':regalias' => $this->regalias,
-            ':ventas'   => $this->ventas_anuales,
+            ':ventas'   => $this->total_ventas,
             ':notas'    => $this->notas,
             ':fecha'    => $this->fecha_pub,
+            ':contrato' => $this->contrato,
         ];
     }
 }

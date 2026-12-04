@@ -18,7 +18,7 @@ bookmanager/
 │   ├── database.php           Clase Database (conexión PDO, Singleton)
 │   ├── credenciales.example.php  Plantilla de credenciales
 │   └── credenciales.php       (lo creas tú, NO se sube a GitHub)
-├── database/dblibreria.sql    Script de la BD (publicadores, tiendas, titulos)
+├── database/dblibreria.sql    Base de datos proporcionada por el maestro (11 tablas)
 ├── includes/
 │   ├── header.php             <head>, sidebar y topbar
 │   ├── footer.php             Cierre de HTML y scripts
@@ -36,16 +36,22 @@ bookmanager/
 
 1. Copia la carpeta `bookmanager` a `C:\xampp\htdocs\`.
 2. Inicia **Apache** y **MySQL** en el panel de XAMPP.
-3. Abre <http://localhost/phpmyadmin> → **Importar** → `database/dblibreria.sql`.
+3. Abre <http://localhost/phpmyadmin>, crea la base `dblibreria`, selecciónala → **Importar** → `database/dblibreria.sql`.
 4. Visita <http://localhost/bookmanager/>.
 
 Sin `config/credenciales.php` se usa `localhost / dblibreria / root / (sin contraseña)`.
 
-> **¿Tu profesor entregó su propio `dblibreria.sql`?** Úsalo en lugar del incluido. Los modelos
-> esperan estas columnas: `tiendas(id_tienda, nombre_tienda, direccion_tienda, ciudad, estado, cod_postal)`,
-> `titulos(id_titulo, titulo, tipo, id_pub, precio, avance, regalias, ventas_anuales, notas, fecha_pub)`,
-> `publicadores(id_pub, nombre_pub)`. Si algún nombre difiere, ajústalo en `models/Tienda.php` y `models/Titulo.php`
-> (y los valores de `Titulo::TIPOS` si los tipos de tu BD son otros).
+### Base de datos
+
+Se usa la base `dblibreria` proporcionada por el maestro (autores, biografias, derechos, descuento,
+detalle_venta, fotografias, publicadores, tiendas, titulo_autor, titulos, ventas). La aplicación trabaja con:
+
+- `tiendas(id_tienda, nombre_tienda, direcc_tienda, ciudad, estado, pais, cod_postal, terminos)`
+- `titulos(id_titulo, titulo, tipo, id_pub, precio, avance, total_ventas, notas, fecha_pub, contrato)`
+- `publicadores(id_pub, nombre_pub, ciudad, estado)` → alimenta el `<select>` de editorial
+- `ventas` y `detalle_venta` → solo se consultan para avisar, antes de eliminar, cuántas ventas tiene una tienda o un título
+
+Las tablas son MyISAM (sin claves foráneas), por eso la confirmación de eliminar muestra ese aviso.
 
 ## 2. Publicar en InfinityFree
 
@@ -53,8 +59,8 @@ Sin `config/credenciales.php` se usa `localhost / dblibreria / root / (sin contr
 2. Panel (VistaPanel) → **MySQL Databases** → crea la BD `dblibreria`.
    Anota *MySQL Host Name*, *Database Name*, *Username* y *Password* (el password está en
    "Account details" del panel de cliente).
-3. Abre **phpMyAdmin** desde el panel → selecciona tu BD → **Importar** → sube `dblibreria.sql`
-   **quitando antes las dos líneas `[SOLO LOCAL]`** (`CREATE DATABASE` y `USE`), porque InfinityFree no las permite.
+3. Abre **phpMyAdmin** desde el panel → selecciona tu BD → **Importar** → sube `database/dblibreria.sql`
+   (no contiene `CREATE DATABASE`, así que funciona tal cual; sus `DROP TABLE` reemplazan tablas anteriores).
 4. En tu copia local crea `config/credenciales.php` a partir de `credenciales.example.php` con los datos remotos.
 5. **Online File Manager** (o FileZilla con los datos FTP) → carpeta `htdocs` → sube el **contenido** de
    `bookmanager/` (assets, config, includes, models, views, index.php…). Borra el `index2.html` por defecto si existe.
@@ -82,5 +88,5 @@ git push -u origin main
 | Seguridad PDO | **Todas** las consultas usan `prepare()` + parámetros nombrados; `ATTR_EMULATE_PREPARES=false`. Además: escape de salida (`e()`), token CSRF y borrado solo por POST. |
 | CRUD | `getAll`, `getById`, `create`, `update`, `delete` en ambos modelos, con vistas index/crear/editar/eliminar. |
 | UI/UX | Dashboard Bootstrap 5 con sidebar (Inicio, Tiendas, Títulos), tarjetas, tablas con buscador, formularios con errores en línea y mensajes flash. |
-| Validaciones | Nombre de tienda obligatorio, precio/avance no negativos, editorial existente, fecha válida, longitudes máximas, IDs únicos. |
+| Validaciones | Nombre de tienda obligatorio, precio/avance no negativos, editorial existente, fecha válida, longitudes máximas según el esquema, IDs únicos, términos de pago válidos. |
 | Despliegue | `BASE_URL` automático y rutas con `__DIR__` → funciona igual en `localhost/bookmanager/` y en la raíz de InfinityFree. |

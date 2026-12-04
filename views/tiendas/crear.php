@@ -5,7 +5,7 @@ require_once __DIR__ . '/../../models/Tienda.php';
 $db = (new Database())->getConnection();
 $tiendaModel = new Tienda($db);
 
-$datos   = [];
+$datos   = ['pais' => 'USA', 'terminos' => 'Net 30'];
 $errores = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

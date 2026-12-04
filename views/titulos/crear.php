@@ -6,7 +6,7 @@ $db = (new Database())->getConnection();
 $tituloModel  = new Titulo($db);
 $publicadores = $tituloModel->getPublicadores();
 
-$datos   = ['tipo' => 'sin_definir', 'fecha_pub' => date('Y-m-d')];
+$datos   = ['tipo' => 'UNDECIDED', 'fecha_pub' => date('Y-m-d'), 'contrato' => '1'];
 $errores = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

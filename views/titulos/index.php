@@ -46,10 +46,10 @@ require_once __DIR__ . '/../../includes/header.php';
                     <tr>
                         <td class="ps-3"><span class="badge text-bg-light border"><?= e($t['id_titulo']) ?></span></td>
                         <td class="fw-semibold"><?= e($t['titulo']) ?></td>
-                        <td><span class="badge rounded-pill text-bg-primary bg-opacity-75"><?= e(Titulo::TIPOS[$t['tipo']] ?? $t['tipo']) ?></span></td>
+                        <td><span class="badge rounded-pill text-bg-primary bg-opacity-75"><?= e(Titulo::TIPOS[trim($t['tipo'])] ?? $t['tipo']) ?></span></td>
                         <td><?= e($t['nombre_pub'] ?? '—') ?></td>
                         <td class="text-end"><?= dinero($t['precio']) ?></td>
-                        <td class="text-end"><?= $t['ventas_anuales'] === null ? '—' : number_format((int)$t['ventas_anuales']) ?></td>
+                        <td class="text-end"><?= $t['total_ventas'] === null ? '—' : number_format((int)$t['total_ventas']) ?></td>
                         <td class="text-nowrap"><?= $t['fecha_pub'] ? e(date('d/m/Y', strtotime($t['fecha_pub']))) : '—' ?></td>
                         <td class="text-end pe-3 text-nowrap">
                             <a href="editar.php?id=<?= urlencode($t['id_titulo']) ?>" class="btn btn-sm btn-outline-primary" title="Editar">

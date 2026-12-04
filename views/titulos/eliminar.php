@@ -29,6 +29,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirigir('index.php');
 }
 
+$ventas = $tituloModel->contarVentas($id);
+
 $pageTitle  = 'Eliminar título';
 $activePage = 'titulos';
 require_once __DIR__ . '/../../includes/header.php';
@@ -47,6 +49,14 @@ require_once __DIR__ . '/../../includes/header.php';
                     <dt class="col-4">Editorial</dt> <dd class="col-8"><?= e($titulo['nombre_pub'] ?? '—') ?></dd>
                     <dt class="col-4">Precio</dt>    <dd class="col-8"><?= dinero($titulo['precio']) ?></dd>
                 </dl>
+
+                <?php if ($ventas > 0): ?>
+                    <div class="alert alert-warning text-start small">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Este título aparece en <strong><?= $ventas ?></strong> línea(s) de venta.
+                        Esas ventas permanecerán en la base de datos sin el título asociado.
+                    </div>
+                <?php endif; ?>
 
                 <form method="POST" class="d-flex justify-content-center gap-2">
                     <?= csrfCampo() ?>

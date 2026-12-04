@@ -33,22 +33,26 @@ require_once __DIR__ . '/../../includes/header.php';
                     <th>Dirección</th>
                     <th>Ciudad</th>
                     <th>Estado</th>
+                    <th>País</th>
                     <th>C.P.</th>
+                    <th>Términos</th>
                     <th class="text-end pe-3">Acciones</th>
                 </tr>
                 </thead>
                 <tbody>
                 <?php if (empty($tiendas)): ?>
-                    <tr><td colspan="7" class="text-center text-muted py-4">No hay tiendas registradas.</td></tr>
+                    <tr><td colspan="9"class="text-center text-muted py-4">No hay tiendas registradas.</td></tr>
                 <?php endif; ?>
                 <?php foreach ($tiendas as $t): ?>
                     <tr>
                         <td class="ps-3"><span class="badge text-bg-light border"><?= e($t['id_tienda']) ?></span></td>
                         <td class="fw-semibold"><?= e($t['nombre_tienda']) ?></td>
-                        <td><?= e($t['direccion_tienda']) ?></td>
+                        <td><?= e($t['direcc_tienda']) ?></td>
                         <td><?= e($t['ciudad']) ?></td>
                         <td><?= e($t['estado']) ?></td>
+                        <td><?= e($t['pais']) ?></td>
                         <td><?= e($t['cod_postal']) ?></td>
+                        <td class="text-nowrap"><?= e($t['terminos']) ?></td>
                         <td class="text-end pe-3 text-nowrap">
                             <a href="editar.php?id=<?= urlencode($t['id_tienda']) ?>" class="btn btn-sm btn-outline-primary" title="Editar">
                                 <i class="bi bi-pencil-square"></i>

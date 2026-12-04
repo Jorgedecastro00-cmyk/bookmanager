@@ -30,6 +30,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirigir('index.php');
 }
 
+$ventas = $tiendaModel->contarVentas($id);
+
 $pageTitle  = 'Eliminar tienda';
 $activePage = 'tiendas';
 require_once __DIR__ . '/../../includes/header.php';
@@ -45,9 +47,17 @@ require_once __DIR__ . '/../../includes/header.php';
                 <dl class="row text-start small mb-4">
                     <dt class="col-4">ID</dt>        <dd class="col-8"><?= e($tienda['id_tienda']) ?></dd>
                     <dt class="col-4">Nombre</dt>    <dd class="col-8"><?= e($tienda['nombre_tienda']) ?></dd>
-                    <dt class="col-4">Dirección</dt> <dd class="col-8"><?= e($tienda['direccion_tienda']) ?: '—' ?></dd>
+                    <dt class="col-4">Dirección</dt> <dd class="col-8"><?= e($tienda['direcc_tienda']) ?: '—' ?></dd>
                     <dt class="col-4">Ciudad</dt>    <dd class="col-8"><?= e($tienda['ciudad']) ?: '—' ?></dd>
                 </dl>
+
+                <?php if ($ventas > 0): ?>
+                    <div class="alert alert-warning text-start small">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Esta tienda tiene <strong><?= $ventas ?></strong> orden(es) de venta registradas.
+                        Esas ventas permanecerán en la base de datos sin la tienda asociada.
+                    </div>
+                <?php endif; ?>
 
                 <form method="POST" class="d-flex justify-content-center gap-2">
                     <?= csrfCampo() ?>

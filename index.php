@@ -89,7 +89,7 @@ $tarjetas = [
                     <i class="bi bi-book me-2"></i>Ver títulos
                 </a>
                 <div class="mt-3 p-3 rounded bg-light small">
-                    <strong>Ventas anuales totales:</strong><br>
+                    <strong>Ventas totales (todos los títulos):</strong><br>
                     <span class="fs-5 fw-bold text-success"><?= number_format((int)$stats['ventas']) ?></span> unidades
                 </div>
             </div>
